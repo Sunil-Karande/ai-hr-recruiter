@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI HR Recruiter — Smart Hiring Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+<!-- ── Navbar ─────────────────────────────── -->
+<nav class="navbar">
+    <div class="navbar-brand">
+        🤖 <span>AI HR Recruiter</span>
+    </div>
+    <ul class="navbar-nav">
+        <li><a href="#features">Features</a></li>
+        <li><a href="{{ url_for('login') }}" class="btn btn-outline btn-sm">Login</a></li>
+        <li><a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Get Started</a></li>
+    </ul>
+</nav>
+
+<!-- ── Hero Section ───────────────────────── -->
+<section class="hero">
+    <h1>Smart AI-Powered<br/>Resume Screening</h1>
+    <p>
+        Upload resumes, define job descriptions, and let our AI rank
+        the best candidates automatically — saving hours of manual work.
+    </p>
+    <div class="hero-buttons">
+        <a href="{{ url_for('register') }}" class="btn btn-white btn-lg">
+            🚀 Get Started Free
+        </a>
+        <a href="{{ url_for('login') }}" class="btn btn-outline-white btn-lg">
+            🔐 Login
+        </a>
+    </div>
+</section>
+
+<!-- ── Features Section ───────────────────── -->
+<section class="features-section" id="features">
+    <h2>Why AI HR Recruiter?</h2>
+    <p class="subtitle">Everything you need to hire smarter and faster</p>
+
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">📄</div>
+            <h3>Smart Resume Parsing</h3>
+            <p>Automatically extract skills, experience, and contact details from PDF, DOCX, and image resumes.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🧠</div>
+            <h3>AI-Powered Matching</h3>
+            <p>Uses sentence embeddings and cosine similarity to match candidates to job descriptions with precision.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>Ranked Candidates</h3>
+            <p>Instantly see a ranked list of candidates by match score so you can focus on the best fits.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">💼</div>
+            <h3>Job Management</h3>
+            <p>Create, manage, and compare multiple job descriptions and their candidate pools in one place.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3>Secure & Private</h3>
+            <p>All data is stored securely. Only authorized recruiters can access candidate information.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">⚡</div>
+            <h3>Fast & Efficient</h3>
+            <p>Process dozens of resumes in seconds. No more manual screening or spreadsheet tracking.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ── CTA Section ────────────────────────── -->
+<section style="background: #f1f5f9; padding: 4rem 2rem; text-align: center;">
+    <h2 style="font-size: 1.8rem; font-weight: 700; color: #1e293b; margin-bottom: 0.8rem;">
+        Ready to hire smarter?
+    </h2>
+    <p style="color: #64748b; margin-bottom: 1.8rem; font-size: 1rem;">
+        Join recruiters already using AI to find the perfect candidates faster.
+    </p>
+    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+        🚀 Start for Free
+    </a>
+</section>
+
+<!-- ── Footer ─────────────────────────────── -->
+<footer>
+    <p>© 2024 AI HR Recruiter. Built with 🤖 AI + ❤️ Python & Flask.</p>
+</footer>
+
+</body>
+</html>

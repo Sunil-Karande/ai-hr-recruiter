@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — AI HR Recruiter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+<!-- ── Navbar ─────────────────────────────── -->
+<nav class="navbar">
+    <div class="navbar-brand">
+        🤖 <span>AI HR Recruiter</span>
+    </div>
+    <div class="nav-user">
+        <div class="avatar">{{ username[0].upper() }}</div>
+        <span>{{ username }}</span>
+        <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm" style="margin-left:0.5rem;">
+            Logout
+        </a>
+    </div>
+</nav>
+
+<!-- ── Dashboard Layout ───────────────────── -->
+<div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="{{ url_for('dashboard') }}" class="active">📊 Dashboard</a></li>
+            <li><a href="#upload-section">📤 Upload Resume</a></li>
+            <li><a href="#jobs-section">💼 Job Descriptions</a></li>
+            <li><a href="#candidates-section">👥 Candidates</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {% if category == 'success' %}✅
+                        {% elif category == 'danger' %}❌
+                        {% elif category == 'warning' %}⚠️
+                        {% else %}ℹ️{% endif %}
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>📊 Dashboard</h1>
+            <p>Welcome back, <strong>{{ username }}</strong>! Here's your hiring overview.</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon purple">👥</div>
+                <div class="stat-info">
+                    <h3>{{ candidates | length }}</h3>
+                    <p>Total Candidates</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue">💼</div>
+                <div class="stat-info">
+                    <h3>{{ job_descriptions | length }}</h3>
+                    <p>Job Openings</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">✅</div>
+                <div class="stat-info">
+                    <h3>
+                        {% set high_score = candidates | selectattr('score', 'ge', 70) | list %}
+                        {{ high_score | length }}
+                    </h3>
+                    <p>Strong Matches (≥70%)</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange">📈</div>
+                <div class="stat-info">
+                    <h3>
+                        {% if candidates %}
+                            {{ (candidates | map(attribute='score') | sum / candidates | length) | round(1) }}%
+                        {% else %}
+                            0%
+                        {% endif %}
+                    </h3>
+                    <p>Avg Match Score</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Section: Upload + Add Job -->
+        <div class="grid-2">
+
+            <!-- Upload Resume -->
+            <div class="card" id="upload-section">
+                <div class="card-header">
+                    <h2>📤 Upload Resume</h2>
+                </div>
+                <form action="{{ url_for('upload_resume') }}" method="POST" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label class="form-label">Select Job Position</label>
+                        <select name="job_id" class="form-control" required>
+                            <option value="">— Choose a job —</option>
+                            {% for job in job_descriptions %}
+                                <option value="{{ job.id }}">{{ job.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Resume File</label>
+                        <div class="upload-area" onclick="document.getElementById('resumeFile').click()"
+                             id="uploadArea">
+                            <div class="upload-icon">📄</div>
+                            <p><strong>Click to upload</strong> or drag & drop</p>
+                            <p style="margin-top:4px; font-size:0.8rem;">PDF, DOCX, DOC, JPG, PNG (max 16MB)</p>
+                            <input
+                                type="file"
+                                id="resumeFile"
+                                name="resume"
+                                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                                onchange="updateFileName(this)"
+                            />
+                        </div>
+                        <p id="fileName" class="small text-gray mt-1"></p>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        🚀 Upload & Analyze
+                    </button>
+                </form>
+            </div>
+
+            <!-- Add Job Description -->
+            <div class="card" id="jobs-section">
+                <div class="card-header">
+                    <h2>💼 Add Job Description</h2>
+                </div>
+                <form action="{{ url_for('add_job') }}" method="POST">
+                    <div class="form-group">
+                        <label class="form-label">Job Title</label>
+                        <input
+                            type="text"
+                            name="title"
+                            class="form-control"
+                            placeholder="e.g. Senior Python Developer"
+                            required
+                        />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Job Description</label>
+                        <textarea
+                            name="description"
+                            class="form-control"
+                            rows="5"
+                            placeholder="Describe the role, required skills, experience..."
+                            required
+                        ></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-block">
+                        ➕ Add Job
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Job Descriptions List -->
+        {% if job_descriptions %}
+        <div class="card">
+            <div class="card-header">
+                <h2>💼 Job Descriptions</h2>
+                <span class="badge badge-primary">{{ job_descriptions | length }} jobs</span>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Job Title</th>
+                            <th>Description Preview</th>
+                            <th>Created</th>
+                            <th>Candidates</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for job in job_descriptions %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td class="fw-600">{{ job.title }}</td>
+                            <td class="text-gray small">{{ job.description[:80] }}...</td>
+                            <td class="small text-gray">{{ job.created_at[:10] if job.created_at else '—' }}</td>
+                            <td>
+                                <span class="badge badge-gray">
+                                    {{ candidates | selectattr('job_id', 'equalto', job.id) | list | length }}
+                                </span>
+                            </td>
+                            <td>
+                                <form action="{{ url_for('delete_job', job_id=job.id) }}" method="POST"
+                                      onsubmit="return confirm('Delete this job?')">
+                                    <button type="submit" class="btn btn-danger btn-sm">🗑️ Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Candidates Table -->
+        <div class="card" id="candidates-section">
+            <div class="card-header">
+                <h2>👥 Candidates</h2>
+                <div class="flex gap-1">
+                    <span class="badge badge-primary">{{ candidates | length }} total</span>
+                    <input
+                        type="text"
+                        id="searchInput"
+                        class="form-control"
+                        style="width:200px; padding:0.35rem 0.7rem; font-size:0.8rem;"
+                        placeholder="🔍 Search candidates..."
+                        onkeyup="searchTable()"
+                    />
+                </div>
+            </div>
+
+            {% if candidates %}
+            <div class="table-wrapper">
+                <table id="candidatesTable">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Candidate Name</th>
+                            <th>File</th>
+                            <th>Job Applied</th>
+                            <th>Match Score</th>
+                            <th>Score Bar</th>
+                            <th>Uploaded</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in candidates %}
+                        <tr>
+                            <td>
+                                {% if loop.index == 1 %}🥇
+                                {% elif loop.index == 2 %}🥈
+                                {% elif loop.index == 3 %}🥉
+                                {% else %}#{{ loop.index }}{% endif %}
+                            </td>
+                            <td class="fw-600">{{ c.name }}</td>
+                            <td class="small text-gray">{{ c.filename }}</td>
+                            <td>
+                                {% for job in job_descriptions if job.id == c.job_id %}
+                                    <span class="badge badge-primary">{{ job.title }}</span>
+                                {% endfor %}
+                            </td>
+                            <td>
+                                {% if c.score >= 70 %}
+                                    <span class="score-badge score-high">{{ c.score }}%</span>
+                                {% elif c.score >= 40 %}
+                                    <span class="score-badge score-medium">{{ c.score }}%</span>
+                                {% else %}
+                                    <span class="score-badge score-low">{{ c.score }}%</span>
+                                {% endif %}
+                            </td>
+                            <td style="min-width: 120px;">
+                                <div class="progress-bar-wrap">
+                                    <div class="progress-bar" style="width: {{ c.score }}%"></div>
+                                </div>
+                            </td>
+                            <td class="small text-gray">
+                                {{ c.uploaded_at[:10] if c.uploaded_at else '—' }}
+                            </td>
+                            <td>
+                                <form action="{{ url_for('delete_candidate', candidate_id=c.id) }}" method="POST"
+                                      onsubmit="return confirm('Delete this candidate?')">
+                                    <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <h3>No candidates yet</h3>
+                <p>Upload your first resume above to get started!</p>
+            </div>
+            {% endif %}
+        </div>
+
+    </main>
+</div>
+
+<!-- ── Footer ─────────────────────────────── -->
+<footer>
+    <p>© 2026 AI HR Recruiter devloped by Sunil Karande — Built with 🤖 AI + Python & Flask</p>
+</footer>
+
+<!-- ── Scripts ─────────────────────────────── -->
+<script>
+    // Update filename display after selecting file
+    function updateFileName(input) {
+        const label = document.getElementById('fileName');
+        if (input.files && input.files[0]) {
+            label.textContent = '📎 Selected: ' + input.files[0].name;
+        }
+    }
+
+    // Drag and drop support
+    const uploadArea = document.getElementById('uploadArea');
+    if (uploadArea) {
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                const input = document.getElementById('resumeFile');
+                const dt    = new DataTransfer();
+                dt.items.add(file);
+                input.files = dt.files;
+                document.getElementById('fileName').textContent = '📎 Selected: ' + file.name;
+            }
+        });
+    }
+
+    // Live search for candidates table
+    function searchTable() {
+        const input    = document.getElementById('searchInput').value.toLowerCase();
+        const table    = document.getElementById('candidatesTable');
+        if (!table) return;
+        const rows     = table.getElementsByTagName('tr');
+
+        for (let i = 1; i < rows.length; i++) {
+            const text = rows[i].textContent.toLowerCase();
+            rows[i].style.display = text.includes(input) ? '' : 'none';
+        }
+    }
+
+    // Auto-hide flash alerts after 4 seconds
+    setTimeout(() => {
+        document.querySelectorAll('.alert').forEach(el => {
+            el.style.transition = 'opacity 0.5s';
+            el.style.opacity    = '0';
+            setTimeout(() => el.remove(), 500);
+        });
+    }, 4000);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login — AI HR Recruiter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+<div class="auth-page">
+    <div class="auth-card">
+
+        <!-- Logo -->
+        <div class="auth-logo">
+            <div class="logo-icon">🤖</div>
+            <h1>AI HR Recruiter</h1>
+            <p>Smart hiring powered by AI</p>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {% if category == 'success' %}✅{% elif category == 'danger' %}❌{% elif category == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Tabs -->
+        <div class="auth-tabs">
+            <div class="auth-tab {% if not show_register %}active{% endif %}"
+                 onclick="showTab('login')">Login</div>
+            <div class="auth-tab {% if show_register %}active{% endif %}"
+                 onclick="showTab('register')">Register</div>
+        </div>
+
+        <!-- Login Form -->
+        <div id="login-form" {% if show_register %}style="display:none"{% endif %}>
+            <form action="{{ url_for('login') }}" method="POST">
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input
+                        type="email"
+                        name="email"
+                        class="form-control"
+                        placeholder="you@example.com"
+                        required
+                        autocomplete="email"
+                    />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input
+                        type="password"
+                        name="password"
+                        class="form-control"
+                        placeholder="Enter your password"
+                        required
+                        autocomplete="current-password"
+                    />
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-lg mt-2">
+                    🔐 Login
+                </button>
+            </form>
+
+            <div class="divider mt-2">or</div>
+
+            <p class="text-center text-gray small">
+                Don't have an account?
+                <a href="#" onclick="showTab('register')" class="text-primary fw-600">Register here</a>
+            </p>
+        </div>
+
+        <!-- Register Form -->
+        <div id="register-form" {% if not show_register %}style="display:none"{% endif %}>
+            <form action="{{ url_for('register') }}" method="POST">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input
+                        type="text"
+                        name="username"
+                        class="form-control"
+                        placeholder="John Doe"
+                        required
+                        autocomplete="name"
+                    />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input
+                        type="email"
+                        name="email"
+                        class="form-control"
+                        placeholder="you@example.com"
+                        required
+                        autocomplete="email"
+                    />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input
+                        type="password"
+                        name="password"
+                        class="form-control"
+                        placeholder="Create a strong password"
+                        required
+                        autocomplete="new-password"
+                        minlength="6"
+                    />
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-lg mt-2">
+                    🚀 Create Account
+                </button>
+            </form>
+
+            <div class="divider mt-2">or</div>
+
+            <p class="text-center text-gray small">
+                Already have an account?
+                <a href="#" onclick="showTab('login')" class="text-primary fw-600">Login here</a>
+            </p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function showTab(tab) {
+        const loginForm    = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const tabs         = document.querySelectorAll('.auth-tab');
+
+        if (tab === 'login') {
+            loginForm.style.display    = 'block';
+            registerForm.style.display = 'none';
+            tabs[0].classList.add('active');
+            tabs[1].classList.remove('active');
+        } else {
+            loginForm.style.display    = 'none';
+            registerForm.style.display = 'block';
+            tabs[0].classList.remove('active');
+            tabs[1].classList.add('active');
+        }
+    }
+</script>
+
+</body>
+</html>
